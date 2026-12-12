@@ -7,6 +7,7 @@ planner/builder/checker/fixer child processes.
 
 import hashlib
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -383,6 +384,22 @@ class TestPlanner(unittest.TestCase):
             agents.plan_spec({"id": "x", "tasks": [
                 {"id": "a", "file": "a.py", "depends_on": ["ghost"]},
             ]})
+
+    def test_none_out_dir_defaults_to_runs_run_id(self):
+        # CLI passes out_dir=None when --out is omitted (contract default
+        # runs/<run-id>/); regression test for the integration bug.
+        cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                result = run_spec(shortener_spec(), None)
+            finally:
+                os.chdir(cwd)
+            self.assertEqual(result["outcome"], "green")
+            events_path = Path(tmp) / result["events_path"]
+            self.assertTrue(events_path.is_file())
+            self.assertEqual(events_path.parent.parent.name, "runs")
+            self.assertEqual(events_path.parent.name, result["run_id"])
 
     def test_diagnosis_never_matches_unrelated_output(self):
         source = agents.naive_source("url-shortener-core")

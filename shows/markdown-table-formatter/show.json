@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "show_id": "markdown-table-formatter",
+  "title": "Markdown table formatter",
+  "spec_id": "markdown-table-formatter",
+  "recorded_at": "2026-12-12T10:51:46+00:00",
+  "outcome": "green",
+  "duration_ms": 1013,
+  "agents": [
+    {
+      "id": "coordinator-1",
+      "role": "coordinator"
+    },
+    {
+      "id": "planner-1",
+      "role": "planner"
+    },
+    {
+      "id": "builder-1",
+      "role": "builder"
+    },
+    {
+      "id": "checker-1",
+      "role": "checker"
+    },
+    {
+      "id": "fixer-1",
+      "role": "fixer"
+    }
+  ],
+  "summary": {
+    "tasks_completed": 1,
+    "tasks_total": 1,
+    "incidents": 3,
+    "incidents_fixed": 3,
+    "tasks": 1
+  },
+  "events": "events.jsonl",
+  "project": "project/"
+}

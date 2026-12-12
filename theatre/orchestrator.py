@@ -109,6 +109,13 @@ def run_spec(spec, out_dir, record_dir=None, max_fix_attempts=None,
     if max_fix_attempts < 0:
         raise ValueError("max_fix_attempts must not be negative")
 
+    run_id = "%s-%s-%s" % (
+        datetime.now().strftime("%Y%m%d"),
+        spec_id,
+        uuid.uuid4().hex[:6],
+    )
+    if out_dir is None:
+        out_dir = Path("runs") / run_id
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     events_path = out_dir / "events.jsonl"
@@ -116,12 +123,6 @@ def run_spec(spec, out_dir, record_dir=None, max_fix_attempts=None,
         raise ValueError(
             "%s already contains an event log; refusing to mix runs" % events_path
         )
-
-    run_id = "%s-%s-%s" % (
-        datetime.now().strftime("%Y%m%d"),
-        spec_id,
-        uuid.uuid4().hex[:6],
-    )
     log = EventLog(events_path, run_id=run_id, show_id=spec_id)
     agents_seen = [("coordinator-1", "coordinator")]
 
