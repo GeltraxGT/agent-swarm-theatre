@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Swarm Theatre</title>
+  <meta name="description" content="Watch programmatic agents build, make real mistakes, diagnose them, and fix them — replayed from the real event log.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23e0a23f'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2316120c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="theatre.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the theatre</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <p class="eyebrow">Crazy Concepts #5</p>
+      <h1>Agent Swarm Theatre</h1>
+      <p class="honest-label">
+        <span class="honest-label-tag">Honest label</span>
+        Programmatic agents — real execution, real mistakes, real fixes.
+        Every moment on this stage comes from the run&rsquo;s event log; nothing is scripted for show.
+      </p>
+      <nav class="header-nav" aria-label="Theatre">
+        <a id="back-to-gallery" class="nav-link" href="./" hidden>&larr; All recorded shows</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="main">
+    <!-- Loading state: rendered in static HTML so the page is never blank,
+         even before theatre.js runs. -->
+    <section id="loading-state" class="state-panel" aria-live="polite">
+      <div class="skeleton" aria-hidden="true">
+        <div class="skeleton-bar skeleton-bar-wide"></div>
+        <div class="skeleton-bar"></div>
+        <div class="skeleton-lanes">
+          <div class="skeleton-lane"></div>
+          <div class="skeleton-lane"></div>
+          <div class="skeleton-lane"></div>
+        </div>
+      </div>
+      <p class="state-title">Raising the curtain&hellip;</p>
+      <p class="state-text">Loading the theatre and looking for recorded shows. This should only take a moment.</p>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery-view" hidden aria-labelledby="gallery-heading">
+      <div class="view-heading">
+        <h2 id="gallery-heading">Recorded shows</h2>
+        <p class="view-intro">
+          Each show is one real run: agents planned, wrote code, ran real tests,
+          hit real failures, and patched their way back to green — or honestly gave up.
+          Pick a show to replay it event by event.
+        </p>
+      </div>
+
+      <div id="gallery-list" class="gallery-list"></div>
+
+      <div id="gallery-empty" class="state-panel" hidden>
+        <p class="state-icon" aria-hidden="true">&#127917;</p>
+        <p class="state-title">No shows recorded yet</p>
+        <p class="state-text">
+          The stage is set, but no run has been recorded into <code>shows/</code> yet.
+          Record one with the theatre CLI, then refresh this page.
+        </p>
+      </div>
+
+      <div id="gallery-error" class="state-panel state-panel-error" hidden role="alert">
+        <p class="state-icon" aria-hidden="true">&#9888;</p>
+        <p class="state-title">Couldn&rsquo;t load the show list</p>
+        <p class="state-text" id="gallery-error-text">
+          The gallery index (<code>shows/index.json</code>) could not be read.
+        </p>
+        <button type="button" id="gallery-retry" class="btn">Try again</button>
+      </div>
+    </section>
+
+    <!-- Replay / live show -->
+    <section id="show-view" hidden aria-labelledby="show-title">
+      <div class="view-heading">
+        <p class="eyebrow" id="show-mode-label">Replay</p>
+        <h2 id="show-title">Loading show&hellip;</h2>
+        <p class="view-intro" id="show-meta"></p>
+      </div>
+
+      <div id="reconnecting" class="reconnecting" hidden role="status">
+        <span class="reconnecting-icon" aria-hidden="true">&#8635;</span>
+        <span id="reconnecting-text">Connection to the live event log was lost — reconnecting&hellip; Showing the last events received.</span>
+      </div>
+
+      <div id="show-error" class="state-panel state-panel-error" hidden role="alert">
+        <p class="state-icon" aria-hidden="true">&#9888;</p>
+        <p class="state-title">Couldn&rsquo;t load this show</p>
+        <p class="state-text" id="show-error-text">The show files could not be read.</p>
+        <p class="state-actions">
+          <button type="button" id="show-retry" class="btn">Try again</button>
+          <a class="btn btn-quiet" href="./">Back to all shows</a>
+        </p>
+      </div>
+
+      <div id="show-empty" class="state-panel" hidden>
+        <p class="state-icon" aria-hidden="true">&#127917;</p>
+        <p class="state-title">No events yet</p>
+        <p class="state-text" id="show-empty-text">
+          This show&rsquo;s event log is empty so far. When agents start work, their events will appear here.
+        </p>
+      </div>
+
+      <div id="show-body" hidden>
+        <div class="controls" aria-label="Playback controls">
+          <button type="button" id="play-pause" class="btn btn-primary" aria-label="Play">
+            <span id="play-pause-icon" aria-hidden="true">&#9654;</span>
+            <span id="play-pause-text">Play</span>
+          </button>
+          <button type="button" id="step-back" class="btn btn-quiet" aria-label="Previous event">
+            <span aria-hidden="true">&#9664;&#10073;</span> Prev
+          </button>
+          <button type="button" id="step-forward" class="btn btn-quiet" aria-label="Next event">
+            Next <span aria-hidden="true">&#10073;&#9654;</span>
+          </button>
+
+          <div class="scrub-wrap">
+            <label class="scrub-label" for="scrub">Scrub through the run</label>
+            <input type="range" id="scrub" min="0" max="0" step="1" value="0"
+                   aria-describedby="time-readout">
+          </div>
+          <p class="time-readout" id="time-readout">0:00.0 / 0:00.0</p>
+
+          <div class="speed-group" role="group" aria-label="Playback speed">
+            <span class="speed-label" aria-hidden="true">Speed</span>
+            <button type="button" class="btn btn-quiet speed-btn" data-speed="0.5" aria-pressed="false">0.5&times;</button>
+            <button type="button" class="btn btn-quiet speed-btn" data-speed="1" aria-pressed="true">1&times;</button>
+            <button type="button" class="btn btn-quiet speed-btn" data-speed="2" aria-pressed="false">2&times;</button>
+            <button type="button" class="btn btn-quiet speed-btn" data-speed="4" aria-pressed="false">4&times;</button>
+          </div>
+
+          <button type="button" id="follow-tail" class="btn" hidden>
+            <span aria-hidden="true">&#9679;</span> Follow live tail
+          </button>
+        </div>
+
+        <div class="progress-row">
+          <div class="progress-block">
+            <p class="progress-label">
+              <span>Tasks completed</span>
+              <strong id="progress-tasks">0 / 0</strong>
+            </p>
+            <div class="progress-track" role="progressbar" id="progress-tasks-bar"
+                 aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+              <div class="progress-fill" id="progress-tasks-fill"></div>
+            </div>
+          </div>
+          <div class="progress-block">
+            <p class="progress-label">
+              <span>Incidents fixed</span>
+              <strong id="progress-incidents">0 / 0</strong>
+            </p>
+            <div class="progress-track" role="progressbar" id="progress-incidents-bar"
+                 aria-label="Incidents fixed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+              <div class="progress-fill progress-fill-fixed" id="progress-incidents-fill"></div>
+            </div>
+          </div>
+          <p class="progress-note" id="event-count"></p>
+        </div>
+
+        <div class="theatre-grid">
+          <section class="panel lanes-panel" aria-labelledby="lanes-heading">
+            <h3 id="lanes-heading" class="panel-heading">Agents on stage</h3>
+            <ul id="agent-lanes" class="agent-lanes"></ul>
+          </section>
+
+          <div class="stage-column">
+            <section class="panel stage-panel" aria-labelledby="stage-heading">
+              <h3 id="stage-heading" class="panel-heading">Now on stage</h3>
+              <div id="stage" class="stage"></div>
+            </section>
+
+            <section class="panel arcs-panel" aria-labelledby="arcs-heading">
+              <h3 id="arcs-heading" class="panel-heading">Fix arcs</h3>
+              <p class="panel-intro">Every mistake, traced from failure to diagnosis to fix to green.</p>
+              <div id="fix-arcs" class="fix-arcs"></div>
+              <p id="fix-arcs-empty" class="arcs-empty">No mistakes yet at this point in the run. When a test fails, its fix arc will appear here.</p>
+            </section>
+          </div>
+
+          <section class="panel timeline-panel" aria-labelledby="timeline-heading">
+            <h3 id="timeline-heading" class="panel-heading">Event timeline</h3>
+            <p class="panel-intro">Select any event to jump to that moment.</p>
+            <ol id="timeline" class="timeline"></ol>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      Agent Swarm Theatre — Crazy Concepts #5. Agents are deterministic programmatic workers;
+      the event log is the single source of truth for everything shown here.
+    </p>
+  </footer>
+
+  <noscript>
+    <div class="state-panel">
+      <p class="state-title">JavaScript is needed for the theatre</p>
+      <p class="state-text">
+        The replay is built in your browser from the show&rsquo;s event log.
+        Enable JavaScript, or read the raw logs under <code>shows/</code>.
+      </p>
+    </div>
+  </noscript>
+
+  <script src="theatre.js"></script>
+</body>
+</html>
