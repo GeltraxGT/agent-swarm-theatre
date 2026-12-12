@@ -1,0 +1,52 @@
+{
+  "id": "mini-text-chunker",
+  "title": "Mini text chunker",
+  "goal": "Build a word-aware text chunker in chunker.py.",
+  "builders": 1,
+  "max_fix_attempts": 3,
+  "tasks": [
+    {
+      "id": "chunk-text",
+      "title": "Chunk text without splitting words",
+      "file": "chunker.py",
+      "depends_on": [],
+      "requirements": [
+        "Provide chunk_text(text, max_chars, overlap=0) -> list[str] in chunker.py.",
+        "Words are split on any run of whitespace (spaces, tabs, newlines); each chunk joins its words with single spaces, so surrounding and repeated whitespace in the input is normalised away.",
+        "Packing is greedy: each chunk takes as many following words as fit within max_chars (counting the single spaces between words), so every chunk is at most max_chars long, with the single exception below.",
+        "Words are never split mid-word. The exception: a single word longer than max_chars becomes its own chunk (that chunk may exceed max_chars), with no other words in it, even when overlap > 0.",
+        "Short text that fits returns a single chunk, for example chunk_text('hello world', 20) returns ['hello world']. Empty or whitespace-only text returns [].",
+        "Without overlap, joining the chunks with a single space preserves all input words in their original order.",
+        "overlap is a count of words, not characters: with overlap > 0, each chunk after the first starts by repeating up to that many trailing words of the previous chunk, then adds new words greedily while the chunk stays within max_chars. Example: chunk_text('alpha beta gamma delta epsilon', 16, overlap=1) returns ['alpha beta gamma', 'gamma delta', 'delta epsilon'].",
+        "If the repeated overlap words plus the next new word would exceed max_chars, the earliest repeated words are dropped (one at a time) until it fits or no repeated words remain; every chunk always contains at least one new word, so the process always makes progress. Example: chunk_text('alpha beta gamma delta epsilon', 16, overlap=2) returns ['alpha beta gamma', 'beta gamma delta', 'delta epsilon'].",
+        "chunk_text raises ValueError if max_chars < 1 or overlap < 0."
+      ],
+      "examples": [
+        {
+          "call": "chunk_text('hello world', 20)",
+          "expect": "['hello world']"
+        },
+        {
+          "call": "chunk_text('one two three four five six', 13)",
+          "expect": "['one two three', 'four five six']"
+        },
+        {
+          "call": "chunk_text('alpha beta gamma delta epsilon', 16, overlap=1)",
+          "expect": "['alpha beta gamma', 'gamma delta', 'delta epsilon']"
+        },
+        {
+          "call": "chunk_text('hi supercalifragilistic bye', 5)",
+          "expect": "['hi', 'supercalifragilistic', 'bye']"
+        },
+        {
+          "call": "chunk_text('   ', 10)",
+          "expect": "[]"
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "file": "test_project.py",
+    "source": "import unittest\n\nfrom chunker import chunk_text\n\n\nclass TestChunkText(unittest.TestCase):\n    def test_short_text_single_chunk(self):\n        self.assertEqual(chunk_text(\"hello world\", 20), [\"hello world\"])\n\n    def test_whitespace_normalised(self):\n        self.assertEqual(chunk_text(\"  hello   world\\nagain\\t \", 30),\n                         [\"hello world again\"])\n\n    def test_long_text_split_each_chunk_within_limit_greedy(self):\n        text = \"one two three four five six\"\n        result = chunk_text(text, 13)\n        self.assertEqual(result, [\"one two three\", \"four five six\"])\n        for chunk in result:\n            self.assertLessEqual(len(chunk), 13)\n\n    def test_never_splits_mid_word(self):\n        result = chunk_text(\"alpha beta gamma delta\", 11)\n        self.assertEqual(result, [\"alpha beta\", \"gamma delta\"])\n        for chunk in result:\n            for word in chunk.split():\n                self.assertIn(word, [\"alpha\", \"beta\", \"gamma\", \"delta\"])\n\n    def test_single_word_longer_than_max_is_own_chunk(self):\n        result = chunk_text(\"hi supercalifragilistic bye\", 5)\n        self.assertEqual(result, [\"hi\", \"supercalifragilistic\", \"bye\"])\n\n    def test_long_word_own_chunk_even_with_overlap(self):\n        result = chunk_text(\"hi supercalifragilistic bye\", 5, overlap=1)\n        self.assertEqual(result, [\"hi\", \"supercalifragilistic\", \"bye\"])\n\n    def test_overlap_repeats_trailing_words(self):\n        result = chunk_text(\"alpha beta gamma delta epsilon\", 16, overlap=1)\n        self.assertEqual(\n            result,\n            [\"alpha beta gamma\", \"gamma delta\", \"delta epsilon\"],\n        )\n\n    def test_overlap_two_words_trimmed_to_fit_next_word(self):\n        result = chunk_text(\"alpha beta gamma delta epsilon\", 16, overlap=2)\n        self.assertEqual(\n            result,\n            [\"alpha beta gamma\", \"beta gamma delta\", \"delta epsilon\"],\n        )\n        for chunk in result:\n            self.assertLessEqual(len(chunk), 16)\n\n    def test_empty_and_whitespace_only(self):\n        self.assertEqual(chunk_text(\"\", 10), [])\n        self.assertEqual(chunk_text(\"   \\n\\t  \", 10), [])\n\n    def test_joining_without_overlap_preserves_all_words_in_order(self):\n        text = \"the quick brown fox jumps over the lazy dog again and again\"\n        result = chunk_text(text, 15)\n        self.assertEqual(\" \".join(result).split(), text.split())\n        for chunk in result:\n            self.assertLessEqual(len(chunk), 15)\n\n    def test_exact_fit_and_one_word_chunks(self):\n        self.assertEqual(chunk_text(\"abcd efgh\", 9), [\"abcd efgh\"])\n        self.assertEqual(chunk_text(\"aa bb cc\", 2), [\"aa\", \"bb\", \"cc\"])\n\n    def test_invalid_arguments_raise_value_error(self):\n        with self.assertRaises(ValueError):\n            chunk_text(\"hello world\", 0)\n        with self.assertRaises(ValueError):\n            chunk_text(\"hello world\", -3)\n        with self.assertRaises(ValueError):\n            chunk_text(\"hello world\", 10, overlap=-1)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  }
+}

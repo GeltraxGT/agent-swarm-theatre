@@ -1,0 +1,49 @@
+{
+  "id": "markdown-table-formatter",
+  "title": "Markdown table formatter",
+  "goal": "Build a markdown table formatter in table.py.",
+  "builders": 1,
+  "max_fix_attempts": 3,
+  "tasks": [
+    {
+      "id": "format-table",
+      "title": "Format rows as a markdown table",
+      "file": "table.py",
+      "depends_on": [],
+      "requirements": [
+        "Provide format_table(headers, rows, align=None) -> str in table.py.",
+        "Output is lines joined by '\\n' with no trailing newline: a header line, a separator line, then one line per row. Every line starts and ends with '|' and cells are separated by ' | ' (single-space padding on each side of each cell).",
+        "Each column's width is the length of its widest rendered header or cell in that column (minimum 1), so shorter cells are padded to that width. Example: format_table(['Name','Age'], [['Alice','30'],['Bob','5']]) returns '| Name  | Age |\\n| --- | --- |\\n| Alice | 30  |\\n| Bob   | 5   |'.",
+        "The separator line uses fixed tokens independent of column width: '---' by default or when align is None, ':---' for 'left', ':---:' for 'centre' (the alias 'center' is also accepted), and '---:' for 'right'. Example: align=['left','centre','right'] gives the separator line '| :--- | :---: | ---: |'.",
+        "Alignment also aligns header and body cell content within the column width: 'left' and the default pad on the right, 'right' pads on the left, and 'centre'/'center' centres the content (extra space, if any, on the right, as in Python's str.center).",
+        "A ragged row with fewer cells than headers is padded with empty cells to the header width; a row with more cells than headers has its extra cells truncated (ignored).",
+        "A pipe character '|' in a header or cell is escaped as '\\|' in the output, and the escaped form counts towards the column width.",
+        "Non-string headers/cells are converted with str() (for example the integer 30 renders as '30'). Surrounding whitespace is stripped from each header/cell, and internal newlines (\\n or \\r) are replaced with a single space.",
+        "An empty rows list still renders the header line and separator line, for example format_table(['Name','Age'], []) returns '| Name | Age |\\n| --- | --- |'.",
+        "format_table raises ValueError if headers is empty, if align is given with a length different from the number of headers, or if an align entry is not one of 'left', 'centre', 'center', 'right'."
+      ],
+      "examples": [
+        {
+          "call": "format_table(['Name', 'Age'], [['Alice', '30'], ['Bob', '5']])",
+          "expect": "'| Name  | Age |\\n| --- | --- |\\n| Alice | 30  |\\n| Bob   | 5   |'"
+        },
+        {
+          "call": "format_table(['L', 'C', 'R'], [['a', 'b', 'c']], align=['left', 'centre', 'right'])",
+          "expect": "separator line is '| :--- | :---: | ---: |'"
+        },
+        {
+          "call": "format_table(['Name', 'Age'], [])",
+          "expect": "'| Name | Age |\\n| --- | --- |'"
+        },
+        {
+          "call": "format_table(['A', 'B'], [['1']])",
+          "expect": "'| A | B |\\n| --- | --- |\\n| 1 |   |'"
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "file": "test_project.py",
+    "source": "import unittest\n\nfrom table import format_table\n\n\nclass TestFormatTable(unittest.TestCase):\n    def test_basic_table(self):\n        result = format_table([\"Name\", \"Age\"], [[\"Alice\", \"30\"], [\"Bob\", \"5\"]])\n        self.assertEqual(\n            result,\n            \"| Name  | Age |\\n\"\n            \"| --- | --- |\\n\"\n            \"| Alice | 30  |\\n\"\n            \"| Bob   | 5   |\",\n        )\n\n    def test_no_trailing_newline_and_single_header(self):\n        result = format_table([\"A\"], [[\"1\"]])\n        self.assertEqual(result, \"| A |\\n| --- |\\n| 1 |\")\n        self.assertFalse(result.endswith(\"\\n\"))\n\n    def test_ragged_row_padded_with_empty_cells(self):\n        result = format_table([\"Name\", \"Age\", \"City\"], [[\"Alice\", \"30\"], [\"Bob\"]])\n        self.assertEqual(\n            result,\n            \"| Name  | Age | City |\\n\"\n            \"| --- | --- | --- |\\n\"\n            \"| Alice | 30  |      |\\n\"\n            \"| Bob   |     |      |\",\n        )\n\n    def test_extra_cells_truncated_to_header_width(self):\n        result = format_table([\"A\", \"B\"], [[\"1\", \"2\", \"3\"]])\n        self.assertEqual(result, \"| A | B |\\n| --- | --- |\\n| 1 | 2 |\")\n\n    def test_pipe_in_cell_and_header_escaped(self):\n        result = format_table([\"a|b\", \"Note\"], [[\"x|y\", \"ok\"]])\n        self.assertEqual(\n            result,\n            \"| a\\\\|b | Note |\\n\"\n            \"| --- | --- |\\n\"\n            \"| x\\\\|y | ok   |\",\n        )\n\n    def test_align_separators_and_cell_alignment(self):\n        result = format_table(\n            [\"L\", \"C\", \"Right\"],\n            [[\"a\", \"b\", \"c\"], [\"longer\", \"mid\", \"x\"]],\n            align=[\"left\", \"centre\", \"right\"],\n        )\n        self.assertEqual(\n            result,\n            \"| L      |  C  | Right |\\n\"\n            \"| :--- | :---: | ---: |\\n\"\n            \"| a      |  b  |     c |\\n\"\n            \"| longer | mid |     x |\",\n        )\n\n    def test_centre_alias_center(self):\n        result = format_table([\"C\"], [[\"x\"]], align=[\"center\"])\n        self.assertEqual(result, \"| C |\\n| :---: |\\n| x |\")\n\n    def test_column_width_fits_widest_cell_single_space_padding(self):\n        result = format_table([\"H\"], [[\"a\"], [\"longest\"]])\n        self.assertEqual(\n            result,\n            \"| H       |\\n\"\n            \"| --- |\\n\"\n            \"| a       |\\n\"\n            \"| longest |\",\n        )\n\n    def test_empty_rows_still_renders_header_and_separator(self):\n        self.assertEqual(\n            format_table([\"Name\", \"Age\"], []),\n            \"| Name | Age |\\n| --- | --- |\",\n        )\n\n    def test_non_string_cells_and_stripping_and_newlines(self):\n        result = format_table([\"Name\", \"Age\"], [[\"  Alice\\nSmith  \", 30]])\n        self.assertEqual(\n            result,\n            \"| Name        | Age |\\n\"\n            \"| --- | --- |\\n\"\n            \"| Alice Smith | 30  |\",\n        )\n\n    def test_invalid_inputs_raise_value_error(self):\n        with self.assertRaises(ValueError):\n            format_table([], [[\"1\"]])\n        with self.assertRaises(ValueError):\n            format_table([\"A\", \"B\"], [[\"1\", \"2\"]], align=[\"left\"])\n        with self.assertRaises(ValueError):\n            format_table([\"A\"], [[\"1\"]], align=[\"sideways\"])\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  }
+}
