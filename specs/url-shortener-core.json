@@ -1,0 +1,56 @@
+{
+  "id": "url-shortener-core",
+  "title": "URL shortener core",
+  "goal": "Build a small in-memory URL shortener library in shortener.py.",
+  "builders": 2,
+  "max_fix_attempts": 3,
+  "tasks": [
+    {
+      "id": "shorten-resolve",
+      "title": "Shorten and resolve URLs",
+      "file": "shortener.py",
+      "depends_on": [],
+      "requirements": [
+        "Provide class URLShortener in shortener.py; URLShortener() takes no required arguments.",
+        "shorten(url) -> str returns a non-empty URL-safe code matching ^[A-Za-z0-9_-]+$ for a valid URL.",
+        "A valid URL is a string with no whitespace anywhere, starting with http:// or https://, followed by a non-empty host (for example https://example.com/page). Query strings, paths and fragments are allowed and preserved exactly.",
+        "shorten raises ValueError for any invalid input, including '', whitespace-only strings, 'not a url', 'example.com' (no scheme), 'www.example.com', 'https://' or 'http://' (no host), other schemes such as ftp://, URLs containing spaces, and non-string values such as None or 123. A failed shorten does not change count().",
+        "resolve(code) -> str | None returns the exact original URL string for a code issued by this instance, and None for any unknown code, including '', None, and codes issued only by a different URLShortener instance.",
+        "Shortening the same exact URL string twice on one instance is idempotent: it returns the same code and count() does not increase the second time.",
+        "Distinct URLs on one instance get distinct codes (at least 50 distinct URLs must all get different codes).",
+        "count() -> int starts at 0 and reflects the number of distinct URLs shortened on this instance.",
+        "Instances are independent: shortening on one instance does not affect another instance's count() or resolve()."
+      ],
+      "examples": [
+        {
+          "call": "s = URLShortener(); code = s.shorten('https://example.com/page'); s.resolve(code)",
+          "expect": "'https://example.com/page'"
+        },
+        {
+          "call": "s.shorten('https://example.com/page') == s.shorten('https://example.com/page') and s.count() == 1  # on a fresh instance",
+          "expect": "True"
+        },
+        {
+          "call": "URLShortener().resolve('does-not-exist')",
+          "expect": "None"
+        },
+        {
+          "call": "URLShortener().shorten('')",
+          "expect": "raises ValueError"
+        },
+        {
+          "call": "URLShortener().shorten('not a url')",
+          "expect": "raises ValueError"
+        },
+        {
+          "call": "URLShortener().count()",
+          "expect": "0"
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "file": "test_project.py",
+    "source": "import re\nimport unittest\n\nfrom shortener import URLShortener\n\n\nclass TestURLShortener(unittest.TestCase):\n    def test_basic_round_trip(self):\n        s = URLShortener()\n        code = s.shorten(\"https://example.com/page\")\n        self.assertIsInstance(code, str)\n        self.assertTrue(code)\n        self.assertEqual(s.resolve(code), \"https://example.com/page\")\n\n    def test_http_url_and_exact_original_preserved(self):\n        s = URLShortener()\n        url = \"http://example.com/a/b?x=1&y=2#frag\"\n        code = s.shorten(url)\n        self.assertEqual(s.resolve(code), url)\n\n    def test_same_url_twice_same_code_count_stays_one(self):\n        s = URLShortener()\n        first = s.shorten(\"https://example.com/page\")\n        second = s.shorten(\"https://example.com/page\")\n        self.assertEqual(first, second)\n        self.assertEqual(s.count(), 1)\n\n    def test_resolve_unknown_code_returns_none(self):\n        s = URLShortener()\n        s.shorten(\"https://example.com/page\")\n        self.assertIsNone(s.resolve(\"does-not-exist\"))\n        self.assertIsNone(s.resolve(\"\"))\n        self.assertIsNone(s.resolve(None))\n\n    def test_invalid_urls_raise_value_error(self):\n        s = URLShortener()\n        for bad in [\"\", \"   \", \"not a url\", \"example.com\", \"www.example.com\",\n                    \"https://\", \"http://\", \"ftp://example.com/file\",\n                    \"https://exa mple.com\", \"https://example.com/a b\",\n                    None, 123]:\n            with self.subTest(bad=bad):\n                with self.assertRaises(ValueError):\n                    s.shorten(bad)\n        self.assertEqual(s.count(), 0)\n\n    def test_distinct_urls_distinct_url_safe_codes(self):\n        s = URLShortener()\n        codes = [s.shorten(f\"https://example.com/page/{i}\") for i in range(50)]\n        self.assertEqual(len(set(codes)), 50)\n        for code in codes:\n            self.assertRegex(code, r\"^[A-Za-z0-9_-]+$\")\n        for i, code in enumerate(codes):\n            self.assertEqual(s.resolve(code), f\"https://example.com/page/{i}\")\n\n    def test_count_reflects_distinct_urls(self):\n        s = URLShortener()\n        self.assertEqual(s.count(), 0)\n        s.shorten(\"https://example.com/one\")\n        self.assertEqual(s.count(), 1)\n        s.shorten(\"https://example.com/two\")\n        s.shorten(\"https://example.com/one\")\n        self.assertEqual(s.count(), 2)\n\n    def test_instances_are_independent(self):\n        a = URLShortener()\n        b = URLShortener()\n        code = a.shorten(\"https://example.com/only-in-a\")\n        self.assertEqual(a.count(), 1)\n        self.assertEqual(b.count(), 0)\n        self.assertIsNone(b.resolve(code))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  }
+}

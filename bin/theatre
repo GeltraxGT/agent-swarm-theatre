@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Executable shim for the Agent Swarm Theatre CLI.
+
+Adds the repo root (the parent of this ``bin/`` directory) to ``sys.path``
+so ``theatre`` is importable from any working directory, then delegates to
+``theatre.cli.main``. Exit codes: 0 green, 2 gave up/not-green, 1 error.
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from theatre.cli import main  # noqa: E402
+
+if __name__ == "__main__":
+    raise SystemExit(main())
