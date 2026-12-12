@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "show_id": "mini-text-chunker",
+  "title": "Mini text chunker",
+  "spec_id": "mini-text-chunker",
+  "recorded_at": "2026-12-12T10:51:47+00:00",
+  "outcome": "green",
+  "duration_ms": 754,
+  "agents": [
+    {
+      "id": "coordinator-1",
+      "role": "coordinator"
+    },
+    {
+      "id": "planner-1",
+      "role": "planner"
+    },
+    {
+      "id": "builder-1",
+      "role": "builder"
+    },
+    {
+      "id": "checker-1",
+      "role": "checker"
+    },
+    {
+      "id": "fixer-1",
+      "role": "fixer"
+    }
+  ],
+  "summary": {
+    "tasks_completed": 1,
+    "tasks_total": 1,
+    "incidents": 2,
+    "incidents_fixed": 2,
+    "tasks": 1
+  },
+  "events": "events.jsonl",
+  "project": "project/"
+}

@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "shows": [
+    {
+      "version": 1,
+      "show_id": "markdown-table-formatter",
+      "title": "Markdown table formatter",
+      "spec_id": "markdown-table-formatter",
+      "recorded_at": "2026-12-12T10:51:46+00:00",
+      "outcome": "green",
+      "duration_ms": 1013,
+      "agents": [
+        {
+          "id": "coordinator-1",
+          "role": "coordinator"
+        },
+        {
+          "id": "planner-1",
+          "role": "planner"
+        },
+        {
+          "id": "builder-1",
+          "role": "builder"
+        },
+        {
+          "id": "checker-1",
+          "role": "checker"
+        },
+        {
+          "id": "fixer-1",
+          "role": "fixer"
+        }
+      ],
+      "summary": {
+        "tasks_completed": 1,
+        "tasks_total": 1,
+        "incidents": 3,
+        "incidents_fixed": 3,
+        "tasks": 1
+      },
+      "events": "markdown-table-formatter/events.jsonl",
+      "project": "markdown-table-formatter/project/",
+      "show": "markdown-table-formatter/show.json"
+    },
+    {
+      "version": 1,
+      "show_id": "mini-text-chunker",
+      "title": "Mini text chunker",
+      "spec_id": "mini-text-chunker",
+      "recorded_at": "2026-12-12T10:51:47+00:00",
+      "outcome": "green",
+      "duration_ms": 754,
+      "agents": [
+        {
+          "id": "coordinator-1",
+          "role": "coordinator"
+        },
+        {
+          "id": "planner-1",
+          "role": "planner"
+        },
+        {
+          "id": "builder-1",
+          "role": "builder"
+        },
+        {
+          "id": "checker-1",
+          "role": "checker"
+        },
+        {
+          "id": "fixer-1",
+          "role": "fixer"
+        }
+      ],
+      "summary": {
+        "tasks_completed": 1,
+        "tasks_total": 1,
+        "incidents": 2,
+        "incidents_fixed": 2,
+        "tasks": 1
+      },
+      "events": "mini-text-chunker/events.jsonl",
+      "project": "mini-text-chunker/project/",
+      "show": "mini-text-chunker/show.json"
+    },
+    {
+      "version": 1,
+      "show_id": "url-shortener-core",
+      "title": "URL shortener core",
+      "spec_id": "url-shortener-core",
+      "recorded_at": "2026-12-12T10:51:26+00:00",
+      "outcome": "green",
+      "duration_ms": 1015,
+      "agents": [
+        {
+          "id": "coordinator-1",
+          "role": "coordinator"
+        },
+        {
+          "id": "planner-1",
+          "role": "planner"
+        },
+        {
+          "id": "builder-1",
+          "role": "builder"
+        },
+        {
+          "id": "checker-1",
+          "role": "checker"
+        },
+        {
+          "id": "fixer-1",
+          "role": "fixer"
+        }
+      ],
+      "summary": {
+        "tasks_completed": 1,
+        "tasks_total": 1,
+        "incidents": 3,
+        "incidents_fixed": 3,
+        "tasks": 1
+      },
+      "events": "url-shortener-core/events.jsonl",
+      "project": "url-shortener-core/project/",
+      "show": "url-shortener-core/show.json"
+    }
+  ]
+}
